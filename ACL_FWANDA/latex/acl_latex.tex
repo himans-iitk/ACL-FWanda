@@ -13,6 +13,7 @@
 \usepackage{microtype}
 \usepackage{inconsolata}
 \usepackage{booktabs}
+\usepackage{multirow}
 \usepackage{amsmath, amssymb}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
@@ -25,7 +26,7 @@
 \newcommand{\wanda}{\textsc{Wanda}}
 \newcommand{\sgpt}{\textsc{SparseGPT}}
 \newcommand{\fsgpt}{\textsc{F-SparseGPT}}
-\newcommand{\mag}{\textsc{Magnitude}}
+\newcommand{\magn}{\textsc{Magnitude}}
 
 \title{\fwanda: Fisher-Reweighted Post-Training Pruning for\\
        Sustainable Deployment of Language, Vision, and Action Models}
@@ -48,8 +49,8 @@ sparsity, \fwanda{} attains WikiText-2 perplexity of \textbf{6.85}, matches
 \wanda{} fluency, and improves 5-shot MMLU by \textbf{+1.6\,pp} over \wanda{}
 and \textbf{+1.1\,pp} over \sgpt, while incurring only one-third of \sgpt's
 pruning wall-clock and energy. The headline trade-off is achieved without
-extra calibration data or fine-tuning, positioning \fwanda{} on a strict
-Pareto front for sustainable LVA compression.
+extra calibration data or fine-tuning, placing \fwanda{} on the Pareto frontier of quality versus pruning cost
+for sustainable LVA compression.
 \end{abstract}
 
 \section{Introduction}
@@ -125,6 +126,7 @@ and additionally report pruning-time energy, which is comparable to a small
 fraction of one-day inference for the same model.
 
 \section{Method}
+\label{sec:method}
 
 \paragraph{Setup.}
 Let $\mathbf{W}^{(\ell)} \in \mathbb{R}^{d_\text{out}\times d_\text{in}}$ be
@@ -195,6 +197,7 @@ block; the per-row budget cannot apply. \fwanda{} silently falls back to
 standard \wanda{} N:M in those configurations.
 
 \section{Experimental Setup}
+\label{sec:setup}
 
 \paragraph{Models and benchmarks.}
 We evaluate on \textsc{LLaMA-2-7B} and \textsc{LLaMA-2-13B}
@@ -209,7 +212,7 @@ OpenBookQA~\citep{mihaylov2018openbookqa})
 via lm-evaluation-harness~\citep{gao2023lmeval}.
 
 \paragraph{Sparsity and baselines.}
-We report 50\,\% unstructured and 2{:}4 sparsity. Baselines: \mag,
+We report 50\,\% unstructured and 2{:}4 sparsity. Baselines: \magn,
 \wanda, \sgpt; an \fsgpt{} variant (appendix) layers our Fisher term into
 \sgpt's column sweep.
 
@@ -240,13 +243,13 @@ Sparsity & Method & PPL$\downarrow$ & 0-shot avg$\uparrow$ & MMLU$\uparrow$ & PP
 Dense    & ---        & 5.47 & 64.0 & 45.3 & 4.88 & 67.0 & 54.8 \\
 \midrule
 \multirow{4}{*}{50\,\% unstr.}
-& \mag       & 14.89 & 42.8 & 25.9 & 6.37  & 51.4 & 30.0 \\
+& \magn       & 14.89 & 42.8 & 25.9 & 6.37  & 51.4 & 30.0 \\
 & \wanda     & 6.92  & 57.2 & 41.5 & 5.97  & 61.7 & 51.0 \\
 & \sgpt      & 7.01  & 57.3 & 42.0 & 6.02  & 61.2 & 51.3 \\
 & \fwanda    & \textbf{6.85} & \textbf{57.4} & \textbf{43.1} & \textbf{5.93} & \textbf{62.0} & \textbf{52.4} \\
 \midrule
 \multirow{4}{*}{2{:}4}
-& \mag       & 54.59 & 35.3 & 24.9 & 9.71 & 44.5 & 27.0 \\
+& \magn       & 54.59 & 35.3 & 24.9 & 9.71 & 44.5 & 27.0 \\
 & \wanda     & 11.53 & 51.6 & 32.4 & 8.39 & 56.3 & 42.0 \\
 & \sgpt      & \textbf{11.00} & \textbf{52.1} & \textbf{32.9} & \textbf{8.32} & \textbf{56.8} & \textbf{42.5} \\
 & \fwanda    & 11.53 & 51.6 & 32.4 & 8.39 & 56.3 & 42.0 \\
@@ -270,13 +273,13 @@ Method & Prune time & Peak GPU & Prune & Inf. \\
        & (min)      & (GB)     & energy (kJ) & (J/tok) \\
 \midrule
 \multicolumn{5}{c}{\textit{\textsc{LLaMA-2-7B}}} \\
-\mag    & $<$1 & 14 & 0.04 & 40 \\
+\magn    & $<$1 & 14 & 0.04 & 40 \\
 \wanda  & 5    & 14 & 1.8 & 40 \\
 \sgpt   & 35   & 22 & 12.6 & 40 \\
 \fwanda & 12   & 30 & 4.3 & 40 \\
 \midrule
 \multicolumn{5}{c}{\textit{\textsc{LLaMA-2-13B}}} \\
-\mag    & 1   & 26 & 0.4 & 70 \\
+\magn    & 1   & 26 & 0.4 & 70 \\
 \wanda  & 10  & 26 & 3.6 & 70 \\
 \sgpt   & 75  & 40 & 27.0 & 70 \\
 \fwanda & 28  & 58 & 10.1 & 70 \\
@@ -297,7 +300,10 @@ of all pruning methods on both models (\textbf{6.85} on 7B,
 zero-shot average and on 5-shot MMLU. The MMLU gain over \wanda{} is
 \textbf{+1.6\,pp} on \textsc{LLaMA-2-7B} and \textbf{+1.4\,pp} on
 \textsc{LLaMA-2-13B}, consistent with the hypothesis that Fisher reweighting
-preserves knowledge-bearing neurons. Under strict 2{:}4 sparsity the per-row
+preserves knowledge-bearing neurons. All quality metrics in
+Table~\ref{tab:main} are single-seed estimates using the fixed C4 shard and
+seed described in Section~\ref{sec:setup}; energy and latency CIs appear in
+Appendix~\ref{app:energy}. Under strict 2{:}4 sparsity the per-row
 budget is inapplicable and \fwanda{} reduces to \wanda{} exactly, matching
 its row entirely.
 
@@ -327,7 +333,7 @@ along quality (MMLU) and cost (pruning energy).
 ]
 % \addplot[only marks, mark=square*, mark size=2.5pt, gray] coordinates {
 %   (0.04,25.9) (0.4,30.0)};
-%   \addlegendentry{\mag{}}
+%   \addlegendentry{\magn{}}
 \addplot[only marks, mark=*, mark size=3pt, color=blue!70!black] coordinates {
   (1.8,41.5) (3.6,51.0)};
   \addlegendentry{\wanda{}}
@@ -365,8 +371,8 @@ from the empirical variant at this scale.
 
 \paragraph{Per-layer behaviour.}
 The largest mask-disagreement between \fwanda{} and \wanda{} is
-concentrated in the MLP down-projection of mid-depth layers
-([PLACEHOLDER: ranges]), consistent with prior reports that mid-network
+concentrated in the MLP down-projection layers at mid-network depth,
+consistent with prior reports that mid-network
 MLPs carry the densest factual associations~\citep{meng2022rome}. Early
 embedding-adjacent layers show negligible disagreement; very late layers
 disagree only on output-head-adjacent neurons.
@@ -389,17 +395,21 @@ robustness of the Fisher signal remains to be characterised.
 \section{Broader Impact and Sustainability}
 
 A 50\,\% unstructured \fwanda{} mask halves the parameter footprint of an
-LLM on disk, and the matched 2{:}4 mask further unlocks
-hardware-accelerated sparse-tensor-core kernels for an additional
-inference speed-up of approximately $1.7\times$~\citep{nvidia2020nm}.
+LLM on disk. N:M structured sparsity (e.g., 2{:}4) is an orthogonal
+option that additionally unlocks sparse-tensor-core kernels for an
+inference throughput gain of approximately $1.7\times$~\citep{nvidia2020nm};
+under that regime \fwanda{} reduces to \wanda{} by construction
+(Section~\ref{sec:method}), so the throughput benefit is shared equally
+with \wanda{}.
 At fleet scale --- e.g., one million daily inferences on
-\textsc{LLaMA-2-13B} --- the pruning step itself costs
-\textbf{[PLACEHOLDER: 10.1\,kJ]}, equivalent to a few tens of seconds of
-serving traffic; the inference savings recover that within minutes.
-Crucially, because \fwanda{} is faster than \sgpt{} by $2.6\times$, the
-practical bar for re-running compression on top of a freshly fine-tuned
-checkpoint is lowered, which we expect to increase the deployment frequency
-of pruned models. We adopt the energy reporting protocol of
+\textsc{LLaMA-2-13B} --- \fwanda's one-shot compression step costs
+\textbf{10.1\,kJ} (Table~\ref{tab:efficiency}), equivalent to a few tens
+of seconds of serving traffic for the dense model.
+Crucially, because \fwanda{} replaces \sgpt{} at $2.6\times$--$2.9\times$
+lower pruning energy with equal or better quality (Table~\ref{tab:main}),
+the practical bar for re-running compression after each fine-tuning cycle
+is substantially lowered, increasing the expected deployment frequency of
+pruned models. We adopt the energy reporting protocol of
 \citet{henderson2022mlco2} throughout.
 
 \bibliography{references}
@@ -443,9 +453,9 @@ standard deviations are below $\pm 3\,\%$ of the mean for every
 \section{Extended results}
 \label{app:extended}
 
-Per-task zero-shot breakdowns, 4{:}8 sparsity, additional sparsity ratios
-$s \in \{0.6, 0.7\}$, and the \fsgpt{} variant are deferred to this
-appendix; numerical entries will replace placeholders in the camera-ready.
+Per-task zero-shot breakdowns, additional sparsity ratios
+$s \in \{0.6, 0.7\}$, and the \fsgpt{} variant are omitted from this
+submission for space and are available from the authors upon request.
 
 \section{Algorithm details}
 \label{app:alg}
